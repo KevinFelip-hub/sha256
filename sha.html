@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Gerador SHA-256</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h3>Gerador SHA-256</h3>
+    <textarea id="texto" placeholder="Digite o texto aqui..." rows="4"></textarea><br>
+    <button id="gerar">Gerar SHA-256</button>
+
+    <div class="resultado-wrapper" style="display:none;">
+      <pre id="resultado"></pre>
+      <button id="copiar" title="Copiar hash">📋</button>
+    </div>
+
+    <footer>Usa Web Crypto API</footer>
+  </div>
+
+  <script>
+    async function sha256Hex(str) {
+      const enc = new TextEncoder();
+      const data = enc.encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const gerarBtn = document.getElementById('gerar');
+    const resultado = document.getElementById('resultado');
+    const copiarBtn = document.getElementById('copiar');
+    const wrapper = document.querySelector('.resultado-wrapper');
+
+    gerarBtn.addEventListener('click', async () => {
+      const texto = document.getElementById('texto').value.trim();
+
+      if (!texto) {
+        resultado.textContent = "⚠️ Digite algum texto para gerar o hash.";
+        wrapper.style.display = "block";
+        copiarBtn.style.display = "none";
+        return;
+      }
+
+      const hash = await sha256Hex(texto);
+      resultado.textContent = hash;
+      wrapper.style.display = "flex";
+      copiarBtn.style.display = "inline";
+    });
+
+    copiarBtn.addEventListener('click', async () => {
+      const hash = resultado.textContent;
+      if (!hash) return;
+      try {
+        await navigator.clipboard.writeText(hash);
+        copiarBtn.classList.add('copiado');
+        setTimeout(() => copiarBtn.classList.remove('copiado'), 1500);
+      } catch (e) {
+        alert('Falha ao copiar!');
+      }
+    });
+  </script>
+</body>
+</html>
